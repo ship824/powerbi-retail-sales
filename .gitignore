@@ -1,0 +1,32 @@
+# Power BI binaries — see "Why no .pbix" in the README
+*.pbix
+*.pbit
+*.pbids
+
+# Power BI / Fabric local caches
+.pbi/
+*.pbip.cache/
+localSettings.json
+.platform.lock
+
+# Office temp files
+~$*.xlsx
+~$*.docx
+*.tmp
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp

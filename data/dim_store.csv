@@ -1,0 +1,13 @@
+StoreKey,StoreName,City,Country,Region,StoreType,OpenDate
+701,London Flagship,London,United Kingdom,EMEA,Flagship,2019-03-11
+702,Manchester Arndale,Manchester,United Kingdom,EMEA,Mall,2021-06-01
+703,Paris Opera,Paris,France,EMEA,Flagship,2020-09-15
+704,Berlin Mitte,Berlin,Germany,EMEA,Standard,2022-02-07
+705,Dubai Marina,Dubai,United Arab Emirates,EMEA,Mall,2023-01-20
+706,New York SoHo,New York,United States,Americas,Flagship,2018-11-02
+707,Chicago Loop,Chicago,United States,Americas,Standard,2021-04-19
+708,Toronto Yonge,Toronto,Canada,Americas,Standard,2022-08-30
+709,Singapore Orchard,Singapore,Singapore,APAC,Flagship,2020-01-25
+710,Tokyo Shibuya,Tokyo,Japan,APAC,Mall,2021-10-08
+711,Sydney CBD,Sydney,Australia,APAC,Standard,2023-05-16
+712,Online Store,n/a,n/a,Online,E-commerce,2017-01-01

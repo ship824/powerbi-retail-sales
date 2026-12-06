@@ -1,0 +1,273 @@
+/* =========================================================================
+   Retail Sales Analytics — DAX measure library
+   -------------------------------------------------------------------------
+   Paste each block into Power BI Desktop as a new measure (Home > New
+   measure), or drop the whole file into Tabular Editor.
+
+   All measures live in a dedicated empty table called `_Measures`, so the
+   field list stays readable. Create it with:
+       Home > Enter data > table name `_Measures` > Load
+   then delete the placeholder Column1 once the first measure is in place.
+
+   `dim_date` must be marked as the date table (Table tools > Mark as date
+   table > Date) or the time-intelligence measures below will be wrong.
+   ========================================================================= */
+
+
+/* ---------------------------------------------------------------- 1. Core */
+
+Total Sales =
+SUM ( fact_sales[SalesAmount] )
+
+Total Cost =
+SUM ( fact_sales[TotalCost] )
+
+Gross Profit =
+[Total Sales] - [Total Cost]
+
+Profit Margin % =
+DIVIDE ( [Gross Profit], [Total Sales] )
+
+Total Quantity =
+SUM ( fact_sales[Quantity] )
+
+Total Orders =
+DISTINCTCOUNT ( fact_sales[SalesOrderID] )
+
+Average Order Value =
+DIVIDE ( [Total Sales], [Total Orders] )
+
+Units per Order =
+DIVIDE ( [Total Quantity], [Total Orders] )
+
+
+/* ----------------------------------------------------- 2. Discount effect */
+
+Gross Sales =
+SUMX (
+    fact_sales,
+    fact_sales[UnitPrice] * fact_sales[Quantity]
+)
+
+Total Discount =
+[Gross Sales] - [Total Sales]
+
+Average Discount % =
+DIVIDE ( [Total Discount], [Gross Sales] )
+
+
+/* ------------------------------------------------------------- 3. Returns */
+
+Returned Orders =
+CALCULATE (
+    [Total Orders],
+    fact_sales[IsReturned] = "Yes"
+)
+
+Returned Sales =
+CALCULATE (
+    [Total Sales],
+    fact_sales[IsReturned] = "Yes"
+)
+
+Return Rate % =
+DIVIDE ( [Returned Orders], [Total Orders] )
+
+Net Sales =
+CALCULATE (
+    [Total Sales],
+    fact_sales[IsReturned] = "No"
+)
+
+
+/* ----------------------------------------------------------- 4. Customers */
+
+Active Customers =
+DISTINCTCOUNT ( fact_sales[CustomerKey] )
+
+Sales per Customer =
+DIVIDE ( [Total Sales], [Active Customers] )
+
+-- Customers whose first ever order falls inside the current filter context.
+New Customers =
+VAR CurrentDates =
+    VALUES ( dim_date[Date] )
+VAR FirstOrders =
+    ADDCOLUMNS (
+        SUMMARIZE ( ALL ( fact_sales ), fact_sales[CustomerKey] ),
+        "@FirstOrder",
+            CALCULATE (
+                MIN ( fact_sales[OrderDate] ),
+                ALLEXCEPT ( fact_sales, fact_sales[CustomerKey] )
+            )
+    )
+RETURN
+    COUNTROWS (
+        FILTER ( FirstOrders, [@FirstOrder] IN CurrentDates )
+    )
+
+Returning Customers =
+[Active Customers] - [New Customers]
+
+
+/* --------------------------------------------------- 5. Time intelligence */
+
+Sales LY =
+CALCULATE (
+    [Total Sales],
+    SAMEPERIODLASTYEAR ( dim_date[Date] )
+)
+
+Sales YoY =
+VAR Current = [Total Sales]
+VAR Previous = [Sales LY]
+RETURN
+    IF ( NOT ISBLANK ( Previous ), Current - Previous )
+
+Sales YoY % =
+DIVIDE ( [Sales YoY], [Sales LY] )
+
+Sales YTD =
+TOTALYTD ( [Total Sales], dim_date[Date] )
+
+Sales QTD =
+TOTALQTD ( [Total Sales], dim_date[Date] )
+
+Sales MTD =
+TOTALMTD ( [Total Sales], dim_date[Date] )
+
+Sales PM =
+CALCULATE (
+    [Total Sales],
+    DATEADD ( dim_date[Date], -1, MONTH )
+)
+
+Sales MoM % =
+DIVIDE ( [Total Sales] - [Sales PM], [Sales PM] )
+
+Sales Rolling 3M =
+CALCULATE (
+    [Total Sales],
+    DATESINPERIOD (
+        dim_date[Date],
+        MAX ( dim_date[Date] ),
+        -3,
+        MONTH
+    )
+)
+
+Sales Rolling 3M Avg =
+DIVIDE ( [Sales Rolling 3M], 3 )
+
+Sales Rolling 12M =
+CALCULATE (
+    [Total Sales],
+    DATESINPERIOD (
+        dim_date[Date],
+        MAX ( dim_date[Date] ),
+        -12,
+        MONTH
+    )
+)
+
+Sales Running Total =
+CALCULATE (
+    [Total Sales],
+    DATESBETWEEN (
+        dim_date[Date],
+        MIN ( ALL ( dim_date[Date] ) ),
+        MAX ( dim_date[Date] )
+    )
+)
+
+
+/* ------------------------------------------------------ 6. Target vs actual
+   No budget table ships with this project, so the target is last year plus
+   a 10% growth ambition. Swap in a real `fact_target` table when you have
+   one — only this one measure needs to change. */
+
+Sales Target =
+[Sales LY] * 1.10
+
+Sales vs Target =
+[Total Sales] - [Sales Target]
+
+Sales vs Target % =
+DIVIDE ( [Sales vs Target], [Sales Target] )
+
+
+/* --------------------------------------------------- 7. Ranking and share */
+
+Sales % of Total =
+DIVIDE (
+    [Total Sales],
+    CALCULATE ( [Total Sales], ALLSELECTED () )
+)
+
+Category Rank =
+IF (
+    NOT ISBLANK ( [Total Sales] ),
+    RANKX (
+        ALLSELECTED ( dim_product[Category] ),
+        [Total Sales],
+        ,
+        DESC,
+        DENSE
+    )
+)
+
+Product Rank =
+IF (
+    NOT ISBLANK ( [Total Sales] ),
+    RANKX (
+        ALLSELECTED ( dim_product[ProductName] ),
+        [Total Sales],
+        ,
+        DESC,
+        DENSE
+    )
+)
+
+-- Keeps the top 10 products and rolls the rest into one bar.
+Top 10 Products Sales =
+IF ( [Product Rank] <= 10, [Total Sales] )
+
+
+/* ------------------------------------------------- 8. Report furniture
+   Small measures that make the report feel finished: dynamic titles,
+   conditional colours, and a tidy message when a slicer selection is
+   too narrow to show anything. */
+
+Report Title =
+VAR Period =
+    IF (
+        ISFILTERED ( dim_date[Year] ),
+        CONCATENATEX ( VALUES ( dim_date[Year] ), dim_date[Year], ", " ),
+        "all years"
+    )
+VAR Scope =
+    IF (
+        ISFILTERED ( dim_customer[Region] ),
+        CONCATENATEX ( VALUES ( dim_customer[Region] ), dim_customer[Region], " / " ),
+        "all regions"
+    )
+RETURN
+    "Sales performance — " & Scope & ", " & Period
+
+KPI Colour =
+SWITCH (
+    TRUE (),
+    ISBLANK ( [Sales YoY %] ), "#8A8A8E",
+    [Sales YoY %] >= 0.10, "#1C7C54",
+    [Sales YoY %] >= 0, "#4C8CBF",
+    "#B4452F"
+)
+
+Last Refresh =
+"Data through " & FORMAT ( MAX ( fact_sales[OrderDate] ), "d mmm yyyy" )
+
+No Data Message =
+IF (
+    ISBLANK ( [Total Sales] ),
+    "No orders match the current selection."
+)

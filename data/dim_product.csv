@@ -1,0 +1,31 @@
+ProductKey,ProductCode,ProductName,Category,Subcategory,Brand,UnitCost,UnitPrice
+1001,P1001,UltraBook 13 Pro,Electronics,Laptops,Nordex,740,1299
+1002,P1002,WorkMate 15,Electronics,Laptops,Nordex,520,899
+1003,P1003,GameForce 17,Electronics,Laptops,Vantyr,980,1699
+1004,P1004,Lumen X5,Electronics,Phones,Kestrel,310,649
+1005,P1005,Lumen X5 Mini,Electronics,Phones,Kestrel,240,499
+1006,P1006,Astra Note 9,Electronics,Phones,Vantyr,420,849
+1007,P1007,Echo Buds Air,Electronics,Audio,Sonari,38,99
+1008,P1008,Studio Over-Ear 2,Electronics,Audio,Sonari,86,199
+1009,P1009,Beam Soundbar 300,Electronics,Audio,Sonari,120,259
+1010,P1010,ClearView 27 QHD,Home Office,Monitors,Nordex,148,299
+1011,P1011,ClearView 34 UW,Home Office,Monitors,Nordex,310,629
+1012,P1012,Rise Standing Desk,Home Office,Desks,Oakline,196,449
+1013,P1013,Compact Writing Desk,Home Office,Desks,Oakline,74,169
+1014,P1014,ErgoFlex Task Chair,Home Office,Chairs,Oakline,128,289
+1015,P1015,Mesh Back Pro,Home Office,Chairs,Oakline,92,219
+1016,P1016,Silent Wireless Mouse,Accessories,Input,Kestrel,11,29
+1017,P1017,Mechanical Keyboard K8,Accessories,Input,Kestrel,44,109
+1018,P1018,Portable SSD 1TB,Accessories,Storage,Vantyr,58,129
+1019,P1019,Portable SSD 2TB,Accessories,Storage,Vantyr,96,209
+1020,P1020,65W GaN Charger,Accessories,Power,Kestrel,17,45
+1021,P1021,Power Bank 20000,Accessories,Power,Kestrel,23,59
+1022,P1022,USB-C Hub 7-in-1,Accessories,Cables,Vantyr,21,55
+1023,P1023,LaserJet Home 200,Peripherals,Printing,Printa,112,239
+1024,P1024,AllInOne Ink 450,Peripherals,Printing,Printa,68,149
+1025,P1025,StreamCam 1080,Peripherals,Video,Sonari,34,89
+1026,P1026,StreamCam 4K,Peripherals,Video,Sonari,79,179
+1027,P1027,MeshRouter Duo,Peripherals,Networking,Netvia,88,189
+1028,P1028,WiFi 6 Extender,Peripherals,Networking,Netvia,29,69
+1029,P1029,Filing Cabinet 3D,Furniture,Storage,Oakline,83,179
+1030,P1030,Arc Desk Lamp,Furniture,Lighting,Oakline,19,49
